@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/upinmcse/cuss/router"
+	"github.com/upinmcse/cuss/internal/router"
 )
 
 func main() {
