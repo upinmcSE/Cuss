@@ -18,12 +18,12 @@ function App(){
       wsRef.current?.send(JSON.stringify({ type: "ping", payload: {} }));
     };
 
-    return (
-      <div>
-        <button onClick={sendPing}>Ping</button>
-        <pre>{log.join("\n")}</pre>
-      </div>
-    );
+  return (
+    <div>
+      <button onClick={sendPing}>Ping</button>
+      <pre>{log.join("\n")}</pre>
+    </div>
+  );
 }
 
 export default App
