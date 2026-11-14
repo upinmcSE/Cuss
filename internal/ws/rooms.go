@@ -1,6 +1,7 @@
 package ws
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"time"
@@ -57,6 +58,12 @@ func (r *Rooms) Start() {
 			log.Warn().Err(err).
 				Str("client", msg.Info.ID.String()).
 				Msg("Event execution failed")
+
+			payload, _ := json.Marshal(map[string]string{"message": err.Error()})
+			select {
+			case msg.Info.Write <- Typed{Type: "error", Payload: payload}:
+			case <-time.After(2 * time.Second):
+			}
 		}
 	}
 }
