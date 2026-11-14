@@ -1,29 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import './App.css'
+import { Lobby } from './components/Lobby'
+import { RoomView } from './components/RoomView'
+import type { IncomingMessage, OutgoingMessage, RoomInfo } from './types/message'
 
-type RoomInfo = { id: string; users: string[] }
-
-function App(){
+function App() {
   const wsRef = useRef<WebSocket | null>(null)
-  const [roomInfo, setRoomInfo] = useState<RoomInfo | null>(null)
-  const [error, setError] = useState<string>("")
-  const [name, setName] = useState("")
-  const [roomId, setRoomId] = useState("")
+  const [room, setRoom] = useState<RoomInfo | null>(null)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8080/stream")
+    const ws = new WebSocket('ws://localhost:8080/stream')
     ws.onmessage = (ev) => {
-      const msg = JSON.parse(ev.data)
+      const msg: IncomingMessage = JSON.parse(ev.data)
       switch (msg.type) {
-        case "room":
-          setRoomInfo(msg.payload)
-          setError("")
+        case 'room':
+          setRoom(msg.payload)
+          setError('')
           break
-        case "error":
+        case 'error':
           setError(msg.payload.message)
           break
-        case "pong":
-          console.log("pong")
+        case 'pong':
+          console.log('pong')
           break
       }
     }
@@ -31,44 +29,19 @@ function App(){
     return () => ws.close()
   }, [])
 
-  const send = (type: string, payload: unknown) => {
-    wsRef.current?.send(JSON.stringify({ type, payload }))
-  }
+  const send = (msg: OutgoingMessage) => wsRef.current?.send(JSON.stringify(msg))
 
-  const createRoom = () => {
-    const id = Math.random().toString(36).slice(2, 8)
-    send("create", { id, username: name })
-  }
-
-  const joinRoom = () => {
-    send("join", { id: roomId, username: name })
-  }
-
-  if (!roomInfo) {
+  if (!room) {
     return (
-      <div>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        <input placeholder="Tên của bạn" value={name} onChange={(e) => setName(e.target.value)} />
-        <div>
-          <button onClick={createRoom}>Tạo phòng</button>
-        </div>
-        <div>
-          <input placeholder="Room ID" value={roomId} onChange={(e) => setRoomId(e.target.value)} />
-          <button onClick={joinRoom}>Join</button>
-        </div>
-      </div>
+      <Lobby
+        error={error}
+        onCreate={(username, id) => send({ type: 'create', payload: { id, username } })}
+        onJoin={(username, id) => send({ type: 'join', payload: { id, username } })}
+      />
     )
   }
 
-  return (
-    <div>
-      <h3>Room: {roomInfo.id}</h3>
-      <ul>
-        {roomInfo.users.map((u, i) => <li key={i}>{u}</li>)}
-      </ul>
-      <button onClick={() => send("ping", {})}>Ping</button>
-    </div>
-  )
+  return <RoomView room={room} />
 }
 
 export default App

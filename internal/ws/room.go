@@ -22,32 +22,37 @@ type User struct {
 }
 
 type RoomInfo struct {
-	ID    string   `json:"id"`
-	Users []string `json:"users"`
+	ID    string     `json:"id"`
+	Users []UserInfo `json:"users"`
+}
+
+type UserInfo struct {
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Owner bool   `json:"owner"`
+	You   bool   `json:"you"`
 }
 
 func (r *Room) notifyInfoChanged() {
-	names := make([]string, 0, len(r.Users))
-	for _, u := range r.Users {
-		names = append(names, u.Name)
-	}
+	for _, current := range r.Users {
+		users := make([]UserInfo, 0, len(r.Users))
+		for _, u := range r.Users {
+			users = append(users, UserInfo{
+				ID:    u.ID.String(),
+				Name:  u.Name,
+				Owner: u.Owner,
+				You:   u.ID == current.ID,
+			})
+		}
 
-	payload, err := json.Marshal(RoomInfo{
-		ID:    r.ID,
-		Users: names,
-	})
+		payload, err := json.Marshal(RoomInfo{ID: r.ID, Users: users})
+		if err != nil {
+			continue
+		}
 
-	if err != nil {
-		return
-	}
-
-	for _, u := range r.Users {
 		select {
-		case u.Write <- Typed{
-			Type:    "room",
-			Payload: payload,
-		}:
-		case <-time.After((2 * time.Second)):
+		case current.Write <- Typed{Type: "room", Payload: payload}:
+		case <-time.After(2 * time.Second):
 		}
 	}
 }
