@@ -1,0 +1,62 @@
+package ws
+
+import (
+	"fmt"
+	"net/http"
+	"time"
+
+	"github.com/gorilla/websocket"
+	"github.com/rs/xid"
+	"github.com/rs/zerolog/log"
+)
+
+type Rooms struct {
+	Rooms     map[string]*Room
+	Incoming  chan ClientMessage
+	connected map[xid.ID]string
+	upgrader  websocket.Upgrader
+}
+
+func NewRooms() *Rooms {
+	return &Rooms{
+		Rooms:     map[string]*Room{},
+		Incoming:  make(chan ClientMessage),
+		connected: map[xid.ID]string{},
+		upgrader: websocket.Upgrader{
+			ReadBufferSize:  1024,
+			WriteBufferSize: 1024,
+			CheckOrigin:     func(r *http.Request) bool { return true },
+		},
+	}
+}
+
+func (r *Rooms) Upgrade(w http.ResponseWriter, req *http.Request) {
+	conn, err := r.upgrader.Upgrade(w, req, nil)
+	if err != nil {
+		log.Error().Err(err).Msg("Websocket upgrade failed")
+		return
+	}
+
+	c := newClient(conn, r.Incoming)
+	log.Debug().Str("client", c.info.ID.String()).Msg("Client connected")
+
+	go c.startWriting(10 * time.Second)
+	c.startReading()
+
+	log.Debug().Str("client", c.info.ID.String()).Msg("Client reading loop exited")
+}
+
+func (r *Rooms) Start() {
+	for msg := range r.Incoming {
+		log.Debug().
+			Str("client", msg.Info.ID.String()).
+			Str("event", fmt.Sprintf("%T", msg.Incoming)).
+			Msg("executing event")
+
+		if err := msg.Incoming.Execute(r, msg.Info); err != nil {
+			log.Warn().Err(err).
+				Str("client", msg.Info.ID.String()).
+				Msg("Event execution failed")
+		}
+	}
+}
