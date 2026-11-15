@@ -24,7 +24,13 @@ func StartCuss() {
 		log.Fatal().Err(err).Msg("Failed to load config")
 	}
 
-	logger.InitLogger(zerolog.DebugLevel)
+	logger.InitLogger(zerolog.DebugLevel, logger.FileConfig{
+		Path:       cfg.Log.FilePath,
+		MaxSizeMB:  cfg.Log.MaxSizeMB,
+		MaxBackups: cfg.Log.MaxBackups,
+		MaxAgeDays: cfg.Log.MaxAgeDays,
+		Compress:   cfg.Log.Compress,
+	})
 
 	users, err := auth.ReadUsersFile(cfg.Auth.UsersFile, []byte(cfg.Auth.Secret), cfg.Auth.SessionTimeout)
 	if err != nil {

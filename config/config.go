@@ -19,11 +19,19 @@ type AuthConfig struct {
 	Secret         string `mapstructure:"secret"`
 	SessionTimeout int    `mapstructure:"session-timeout"`
 }
+type LogConfig struct {
+	FilePath   string `mapstructure:"file-path"`
+	MaxSizeMB  int    `mapstructure:"max-size-mb"`
+	MaxBackups int    `mapstructure:"max-backups"`
+	MaxAgeDays int    `mapstructure:"max-age-days"`
+	Compress   bool   `mapstructure:"compress"`
+}
 
 type Config struct {
 	Server ServerConfig `mapstructure:"server"`
 	UI     UIConfig     `mapstructure:"ui-config"`
 	Auth   AuthConfig   `mapstructure:"auth"`
+	Log    LogConfig    `mapstructure:"log"`
 }
 
 func LoadConfig() (*Config, error) {
