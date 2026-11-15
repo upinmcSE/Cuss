@@ -14,12 +14,12 @@ import (
 )
 
 func StartCuss() {
-	logger.Init(zerolog.DebugLevel)
-
 	cfg, err := config.LoadConfig()
 	if err != nil {
 		log.Fatal().Err(err).Msg("Failed to load config")
 	}
+
+	logger.InitLogger(zerolog.DebugLevel)
 
 	users, err := auth.ReadUsersFile(cfg.Auth.UsersFile, []byte(cfg.Auth.Secret), cfg.Auth.SessionTimeout)
 	if err != nil {
@@ -30,7 +30,7 @@ func StartCuss() {
 	rooms.AuthMode = cfg.UI.AuthMode
 	go rooms.Start()
 
-	mux := router.Router(rooms, users)
+	mux := router.InitRouter(rooms, users)
 
 	addr := fmt.Sprintf(":%d", cfg.Server.Port)
 	log.Fatal().Err((http.ListenAndServe(addr, mux))).Msg("Server stopped")

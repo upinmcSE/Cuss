@@ -1,9 +1,10 @@
 type Typed<Base, Type extends string> = { type: Type; payload: Base }
 
-export interface UserInfo {
+export interface UserInfo{
     id: string
     name: string
     owner: boolean
+    sharing: boolean
     you: boolean
 }
 
@@ -46,7 +47,7 @@ export type StartShare = Typed<Record<string, never>, 'share'>
 export type EndShare = Typed<{ sid: string }, 'endshare'>
 export type StopShare = Typed<Record<string, never>, 'stopshare'>
 
-export type IncomingMessage = Room | Error | Pong | HostSession 
+export type IncomingMessage = Room | Error | Pong | HostSession
     | ClientSession | HostOffer | ClientAnswer | HostICECandidate | ClientICECandidate | EndShare
 
     export type OutgoingMessage = Create | Join | Ping | StartShare

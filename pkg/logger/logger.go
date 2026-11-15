@@ -8,8 +8,8 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// Init initializes the logger.
-func Init(lvl zerolog.Level) {
+// InitLogger initializes the logger.
+func InitLogger(lvl zerolog.Level) {
 	log.Logger = log.Output(zerolog.ConsoleWriter{
 		Out:        os.Stdout,
 		TimeFormat: time.RFC3339,

@@ -36,7 +36,7 @@ func configHandler(rooms *ws.Rooms, users *auth.Users) http.HandlerFunc {
 	}
 }
 
-func Router(rooms *ws.Rooms, users *auth.Users) http.Handler {
+func InitRouter(rooms *ws.Rooms, users *auth.Users) http.Handler {
 	r := http.NewServeMux()
 
 	r.HandleFunc("GET /health", healthHandler)

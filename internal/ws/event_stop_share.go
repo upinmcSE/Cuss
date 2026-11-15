@@ -14,6 +14,8 @@ func (e *StopShare) Execute(rooms *Rooms, current ClientInfo) error {
 		return err
 	}
 
+	room.Users[current.ID].Sharing = false
+
 	for sid, session := range room.Sessions {
 		if session.Host != current.ID {
 			continue

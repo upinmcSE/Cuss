@@ -9,6 +9,7 @@ import type {
     ClientICECandidate,
     EndShare,
 } from '../types/message'
+import { loadSettings } from '../types/settings'
 
 export const useWebRTC = (send: (msg: OutgoingMessage) => void) => {
     const hostConnections = useRef<Record<string, RTCPeerConnection>>({})
@@ -25,7 +26,14 @@ export const useWebRTC = (send: (msg: OutgoingMessage) => void) => {
     }
 
     const share = useCallback(async () => {
-        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true })
+        const settings = loadSettings()
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+            video: {
+                width: { ideal: settings.width },
+                height: { ideal: settings.height },
+                frameRate: { ideal: settings.fps },
+            },
+        })
         localStreamRef.current = stream
         setLocalStream(stream)
         send({ type: 'share', payload: {} })
@@ -38,6 +46,20 @@ export const useWebRTC = (send: (msg: OutgoingMessage) => void) => {
             hostConnections.current[sid] = pc
 
             localStreamRef.current?.getTracks().forEach((t) => pc.addTrack(t, localStreamRef.current!))
+
+            const settings = loadSettings()
+            if (settings.codec) {
+                const videoTrack = localStreamRef.current?.getVideoTracks()[0]
+                const transceiver = pc.getTransceivers().find((t) => t.sender.track === videoTrack)
+                const caps = RTCRtpSender.getCapabilities('video')
+                const preferred = caps?.codecs.filter(
+                    (c) => c.mimeType.toLowerCase() === settings.codec!.toLowerCase()
+                )
+                if (transceiver && preferred?.length) {
+                    transceiver.setCodecPreferences(preferred)
+                }
+            }
+
             pc.onicecandidate = (e) => {
                 if (e.candidate) send({ type: 'hostice', payload: { sid, value: e.candidate.toJSON() } })
             }
@@ -119,15 +141,15 @@ export const useWebRTC = (send: (msg: OutgoingMessage) => void) => {
         })
     }, [])
 
-    return { 
-        share, 
-        remoteStreams, 
+    return {
+        share,
+        remoteStreams,
         localStream,
-        onHostSession, 
-        onClientSession, 
-        onHostOffer, 
-        onClientAnswer, 
-        onHostICE, 
+        onHostSession,
+        onClientSession,
+        onHostOffer,
+        onClientAnswer,
+        onHostICE,
         onClientICE,
         onEndShare,
         stopShare,

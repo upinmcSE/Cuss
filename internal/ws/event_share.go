@@ -18,6 +18,8 @@ func (e *StartShare) Execute(rooms *Rooms, current ClientInfo) error {
 		return err
 	}
 
+	room.Users[current.ID].Sharing = true
+
 	for id, user := range room.Users {
 		if id == current.ID {
 			continue
