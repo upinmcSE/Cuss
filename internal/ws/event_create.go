@@ -5,6 +5,7 @@ import (
 
 	"github.com/rs/xid"
 	"github.com/rs/zerolog/log"
+	"github.com/upinmcse/cuss/internal/metrics"
 )
 
 func init() {
@@ -59,6 +60,8 @@ func (e *Create) Execute(rooms *Rooms, clientInfo ClientInfo) error {
 
 	rooms.Rooms[e.ID] = room
 	rooms.connected[clientInfo.ID] = room.ID
+
+	metrics.RoomsCreatedTotal.Inc()
 
 	room.notifyInfoChanged()
 

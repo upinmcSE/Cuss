@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"net/http"
 
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/upinmcse/cuss/internal/auth"
 	"github.com/upinmcse/cuss/internal/middleware"
 	"github.com/upinmcse/cuss/internal/ws"
+	"github.com/upinmcse/cuss/web"
 )
 
 func healthHandler(w http.ResponseWriter, r *http.Request) {
@@ -46,7 +48,9 @@ func InitRouter(rooms *ws.Rooms, users *auth.Users) http.Handler {
 	r.HandleFunc("POST /login", users.Authenticate)
 	r.HandleFunc("POST /logout", users.Logout)
 
-	r.Handle("GET /metrics", middleware.BasicAuthMiddleware(http.HandlerFunc(metricsHandler), users))
+	r.Handle("GET /metrics", middleware.BasicAuthMiddleware(promhttp.Handler(), users))
+
+	r.Handle("/", web.Handler())
 
 	return middleware.CORSMiddleware(r)
 }

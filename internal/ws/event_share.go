@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/rs/xid"
+	"github.com/upinmcse/cuss/internal/metrics"
 )
 
 func init() {
@@ -27,6 +28,8 @@ func (e *StartShare) Execute(rooms *Rooms, current ClientInfo) error {
 
 		sid := xid.New()
 		room.Sessions[sid] = &RoomSession{Host: current.ID, Client: id}
+
+		metrics.SessionsCreatedTotal.Inc()
 
 		hostPayload, _ := json.Marshal(HostSession{ID: sid, Peer: id})
 		clientPayload, _ := json.Marshal(ClientSession{ID: sid, Peer: current.ID})
