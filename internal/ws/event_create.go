@@ -41,6 +41,7 @@ func (e *Create) Execute(rooms *Rooms, clientInfo ClientInfo) error {
 				Write: clientInfo.Write,
 			},
 		},
+		Sessions: map[xid.ID]*RoomSession{},
 	}
 
 	rooms.Rooms[e.ID] = room

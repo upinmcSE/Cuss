@@ -2,6 +2,7 @@ package ws
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"time"
@@ -66,4 +67,16 @@ func (r *Rooms) Start() {
 			}
 		}
 	}
+}
+
+func (r *Rooms) currentRoom(info ClientInfo) (*Room, error) {
+	roomID, ok := r.connected[info.ID]
+	if !ok {
+		return nil, errors.New("not in a room")
+	}
+	room, ok := r.Rooms[roomID]
+	if !ok {
+		return nil, errors.New("room not found")
+	}
+	return room, nil
 }

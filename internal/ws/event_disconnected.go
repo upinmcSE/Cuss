@@ -16,6 +16,12 @@ func (e *Disconnected) Execute(rooms *Rooms, clientInfo ClientInfo) error {
 		return nil
 	}
 
+	for sid, s := range room.Sessions {
+		if s.Host == clientInfo.ID || s.Client == clientInfo.ID {
+			delete(room.Sessions, sid)
+		}
+	}
+
 	delete(room.Users, clientInfo.ID)
 	delete(rooms.connected, clientInfo.ID)
 	log.Info().Str("room", roomID).Str("client", clientInfo.ID.String()).Msg("user left room")

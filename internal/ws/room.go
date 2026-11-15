@@ -9,8 +9,14 @@ import (
 )
 
 type Room struct {
-	ID    string
-	Users map[xid.ID]*User
+	ID       string
+	Users    map[xid.ID]*User
+	Sessions map[xid.ID]*RoomSession
+}
+
+type RoomSession struct {
+	Host   xid.ID
+	Client xid.ID
 }
 
 type User struct {
@@ -54,5 +60,12 @@ func (r *Room) notifyInfoChanged() {
 		case current.Write <- Typed{Type: "room", Payload: payload}:
 		case <-time.After(2 * time.Second):
 		}
+	}
+}
+
+func (u *User) writeTimeout(msg Typed) {
+	select {
+	case u.Write <- msg:
+	case <-time.After(2 * time.Second):
 	}
 }
