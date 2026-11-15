@@ -1,9 +1,12 @@
 package router
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 
+	"github.com/upinmcse/cuss/internal/auth"
+	"github.com/upinmcse/cuss/internal/middleware"
 	"github.com/upinmcse/cuss/internal/ws"
 )
 
@@ -11,18 +14,39 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "ok")
 }
 
-func configHandle(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintf(w, "config")
+func metricsHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintf(w, "metrics")
 }
 
-func Router(rooms *ws.Rooms) *http.ServeMux {
+type UIConfig struct {
+	AuthMode string `json:"authMode"`
+	LoggedIn bool   `json:"loggedIn"`
+	User     string `json:"user"`
+}
+
+func configHandler(rooms *ws.Rooms, users *auth.Users) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		user, loggedIn := users.CurrentUser(r)
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(UIConfig{
+			AuthMode: rooms.AuthMode,
+			LoggedIn: loggedIn,
+			User:     user,
+		})
+	}
+}
+
+func Router(rooms *ws.Rooms, users *auth.Users) http.Handler {
 	r := http.NewServeMux()
 
 	r.HandleFunc("GET /health", healthHandler)
-
-	r.HandleFunc("GET /config", configHandle)
-
+	r.HandleFunc("GET /config", configHandler(rooms, users))
 	r.HandleFunc("/stream", rooms.Upgrade)
 
-	return r
+	r.HandleFunc("POST /login", users.Authenticate)
+	r.HandleFunc("POST /logout", users.Logout)
+
+	r.Handle("GET /metrics", middleware.BasicAuthMiddleware(http.HandlerFunc(metricsHandler), users))
+
+	return middleware.CORSMiddleware(r)
 }

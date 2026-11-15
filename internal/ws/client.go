@@ -21,12 +21,14 @@ type ClientMessage struct {
 }
 
 type ClientInfo struct {
-	ID    xid.ID // unique
-	Write chan Typed
-	Addr  net.IP
+	ID               xid.ID // unique
+	Write            chan Typed
+	Addr             net.IP
+	Authenticated    bool
+	AuthenticateUser string
 }
 
-func newClient(conn *websocket.Conn, read chan ClientMessage) *Client {
+func newClient(conn *websocket.Conn, read chan ClientMessage, authenticated bool, user string) *Client {
 	write := make(chan Typed, 1)
 	addr, _ := conn.RemoteAddr().(*net.TCPAddr)
 
@@ -38,9 +40,11 @@ func newClient(conn *websocket.Conn, read chan ClientMessage) *Client {
 	return &Client{
 		conn: conn,
 		info: ClientInfo{
-			ID:    xid.New(),
-			Addr:  ip,
-			Write: write,
+			ID:               xid.New(),
+			Addr:             ip,
+			Write:            write,
+			Authenticated:    authenticated,
+			AuthenticateUser: user,
 		},
 		read: read,
 	}

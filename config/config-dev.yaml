@@ -1,0 +1,8 @@
+server:
+  port: 8080
+ui-config:
+  auth-mode: "all"
+auth:
+  users-file: "config/users.txt"
+  secret: "change-me"
+  session-timeout: 86400

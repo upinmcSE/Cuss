@@ -10,6 +10,7 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/rs/xid"
 	"github.com/rs/zerolog/log"
+	"github.com/upinmcse/cuss/internal/auth"
 )
 
 type Rooms struct {
@@ -17,13 +18,17 @@ type Rooms struct {
 	Incoming  chan ClientMessage
 	connected map[xid.ID]string
 	upgrader  websocket.Upgrader
+	Users     *auth.Users
+	AuthMode  string
 }
 
-func NewRooms() *Rooms {
+func NewRooms(users *auth.Users) *Rooms {
 	return &Rooms{
 		Rooms:     map[string]*Room{},
 		Incoming:  make(chan ClientMessage),
 		connected: map[xid.ID]string{},
+		Users:     users,
+		AuthMode:  "none",
 		upgrader: websocket.Upgrader{
 			ReadBufferSize:  1024,
 			WriteBufferSize: 1024,
@@ -39,7 +44,8 @@ func (r *Rooms) Upgrade(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	c := newClient(conn, r.Incoming)
+	user, loggedIn := r.Users.CurrentUser(req)
+	c := newClient(conn, r.Incoming, loggedIn, user)
 	log.Debug().Str("client", c.info.ID.String()).Msg("Client connected")
 
 	go c.startWriting(10 * time.Second)
@@ -61,6 +67,7 @@ func (r *Rooms) Start() {
 				Msg("Event execution failed")
 
 			payload, _ := json.Marshal(map[string]string{"message": err.Error()})
+
 			select {
 			case msg.Info.Write <- Typed{Type: "error", Payload: payload}:
 			case <-time.After(2 * time.Second):

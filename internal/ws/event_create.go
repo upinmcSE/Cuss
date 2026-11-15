@@ -25,7 +25,20 @@ func (e *Create) Execute(rooms *Rooms, clientInfo ClientInfo) error {
 		return errors.New("Room already exists")
 	}
 
+	switch rooms.AuthMode {
+	case "none":
+	case "all":
+		if !clientInfo.Authenticated {
+			return errors.New("You need to login")
+		}
+	default:
+		return errors.New("Invalid authmode: " + rooms.AuthMode)
+	}
+
 	name := e.UserName
+	if clientInfo.Authenticated {
+		name = clientInfo.AuthenticateUser
+	}
 	if name == "" {
 		name = clientInfo.ID.String()
 	}
