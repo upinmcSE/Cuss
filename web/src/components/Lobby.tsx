@@ -22,6 +22,9 @@ export const Lobby = ({
         spacing={4}
         >
         <Grid size={12}>
+            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+            <img src="/logo.svg" alt="Cuss logo" width={80} height={80} />
+            </Box>
             <Typography align="center" variant="h4" gutterBottom>
             Cuss
             </Typography>

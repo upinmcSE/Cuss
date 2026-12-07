@@ -132,7 +132,7 @@ export const RoomView = ({
                     autoPlay
                     playsInline
                     muted
-                    style={{ width: 300, border: '3px solid #1976d2', borderRadius: 4 }}
+                    style={{ width: '80vw', maxWidth: 900, border: '3px solid #1976d2', borderRadius: 4 }}
                 />
                     <Typography align="center">You (sharing)</Typography>
                 </div>
@@ -143,7 +143,7 @@ export const RoomView = ({
                 ref={(el) => { if (el) el.srcObject = stream }}
                 autoPlay
                 playsInline
-                style={{ width: 300 }}
+                style={{ width: '80vw', maxWidth: 900, borderRadius: 4 }}
                 />
             ))}
             </Box>
