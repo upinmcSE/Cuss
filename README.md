@@ -10,12 +10,13 @@
 
 ## Intro
 
+Cuss is a self-hosted screen sharing server for developers. I created the Cuss because I had free time `hehe`
 
 ## Features
 
-* Multi User screen share
+* Multi User screen share, organized into rooms 
 * Secure transfer via WebRTC
-* Low latency / High resolution
+* Low latency / High resolution, with configurable capture resolution, FPS and codec per user
 * Simple Install via Docker / single binary
 
 ## Versioning
